@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Recycler Calculator — RustHelp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: #eef2f8;
+            line-height: 1.5;
+        }
+
+        /* текстурный фон */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/black-paper.png');
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #ffffff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            font-size: 0.8rem;
+            color: #9aaec9;
+        }
+.nav-links a {
+            color: #ccddee;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .nav-links a {
+            color: #ccddee;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #ff0000;
+        }
+
+        /* два столбца */
+        .recycler-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .item-panel, .cart-panel {
+            background: #0f141ed9;
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 1.5rem;
+            border: 1px solid #2a3342;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px dashed #3e4a5a;
+            display: inline-block;
+        }
+
+        /* сетка предметов */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .item-card {
+            background: #10161f;
+            border-radius: 20px;
+            padding: 0.8rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #2b3545;
+            transition: 0.1s;
+        }
+        .item-card:hover {
+            border-color: #ff0000;
+        }
+        .item-info {
+            font-weight: 500;
+        }
+        .item-name {
+            font-size: 0.95rem;
+        }
+        .item-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .item-controls input {
+            width: 55px;
+            background: #1e2632;
+            border: 1px solid #3f4b5e;
+            color: white;
+            padding: 0.3rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .add-btn {
+            background: #ff0000;
+            border: none;
+            color: #0f1117;
+            font-weight: bold;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .add-btn:hover {
+            background: #ff0000;
+        }
+
+        /* корзина */
+        .cart-items {
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 1rem 0;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0c111a;
+            padding: 0.7rem 1rem;
+            border-radius: 20px;
+            margin-bottom: 0.6rem;
+        }
+        .cart-item-info {
+            display: flex;
+            gap: 1rem;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .cart-item-name {
+            font-weight: 600;
+        }
+        .cart-item-qty {
+            color: #ff0000;
+            font-size: 0.9rem;
+        }
+        .cart-actions button {
+            background: none;
+            border: none;
+            color: #ff0000;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-left: 0.6rem;
+        }
+        .empty-message {
+            text-align: center;
+            color: #8f9bb0;
+            padding: 2rem;
+        }
+
+        /* выбор переработчика */
+        .recycler-selector {
+            background: #0c111b;
+            padding: 1rem;
+            border-radius: 24px;
+            margin: 1rem 0;
+        }
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+        }
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+        }
+
+        /* результаты */
+        .results {
+            background: #0a0f17;
+            border-radius: 24px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .resource-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.8rem;
+        }
+        .resource-badge {
+            background: #1a232f;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+        .reset-btn {
+            background: #2c3e4e;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #6f7c91;
+            border-top: 1px solid #1f2835;
+            padding-top: 1.5rem;
+        }
+        @media (max-width: 780px) {
+            .container {
+                padding: 1rem;
+            }
+            .item-card {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+          
+       <div class="top-bar">
+        <div class="logo">
+            <h1><img src="загруженное.png" alt=""> RUSTHELP</h1>
+            <span>always up to date Rust Wiki</span>
+        </div>
+        <div class="nav-links">
+            <a href="index4.html">PVP</a>
+            <a href="index3.html">Строительства</a>
+            <a href="index1.html">Калькуляторы</a>
+            <a href="index2.html">РЕЙД Калькулятор</a>
+        </div>
+    </div>
+
+    </div>
+
+    <div class="page-title">
+        <h2>Калькулятор переработчика</h2>
+        <p style="margin-top: 0.3rem;">Выберите предметы, которые хотите переработать, и укажите их количество.</p>
+    </div>
+
+    <div class="recycler-layout">
+        <!-- ЛЕВАЯ КОЛОНКА: доступные предметы -->
+        <div class="item-panel">
+            <div class="panel-title">📦 Предметы для переработки</div>
+            <div class="items-grid" id="itemsGrid"></div>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА: корзина, настройки, результат -->
+        <div class="cart-panel">
+            <div class="panel-title">🛒 Корзина переработки</div>
+            <div id="cartContainer" class="cart-items">
+                <div class="empty-message">Переработчик пуст!<br>➕ Добавьте предметы слева</div>
+            </div>
+
+            <div class="recycler-selector">
+                <div style="font-weight: 500;">Какой переработчик вы используете?</div>
+                <div class="radio-group" id="recyclerType">
+                    <label><input type="radio" name="recycler" value="monument" checked> <img src="pererab.png" alt=""> Переработчик на монументах (100% выход)</label>
+                    <label><input type="radio" name="recycler" value="safe"> <img src="mir pererab.png" alt=""> Переработчик в безопасной зоне (50% выход)</label>
+                </div>
+            </div>
+
+            <div class="results" id="resultsBlock">
+                <div style="font-weight: 500;">📊 Итоговые ресурсы:</div>
+                <div id="resourceList" class="resource-list">—</div>
+            </div>
+            <button id="resetCartBtn" class="reset-btn">🗑️ Очистить корзину</button>
+        </div>
+    </div>
+    <div class="footer">
+        <p>Данные основаны на актуальных рецептах переработки Rust. В безопасной зоне выход ресурсов уменьшен вдвое.</p>
+    </div>
+</div>
+
+<script>
+    // База данных: предмет -> { resource: количество } (выход за 1 шт при 100% переработчике)
+    const RECIPES = {
+        "Металлическая труба": { "Металлолом": 6, "метал высокого качества": 1 },
+        "Камера": { "старые микросхемы": 1, "метал высокого качества": 1 },
+        "Пружины": { "Металлолом": 12, "метал высокого качества": 1  },
+        "Шестерёнки": { "Металлолом": 12 , "метал ": 15 },
+        "Корпус калаша": { "Металлолом": 30, "метал высокого качества": 1  },
+        "Корпус SMG": { "Металлолом": 18,  "метал высокого качества": 1  },
+        "Ноутбук": { "старые микросхемы": 3,"метал высокого качества": 1 ,"метал ": 60  },
+        "Лезвие": { "Металлолом": 18,"метал ": 18 },
+        "Дорожный знак": { "Металлолом": 75, "Древесный уголь": 10 },
+        "Корпус полоавтомата": { "Металлолом": 18, "метал высокого качества": 1,"метал ": 90 }
+    };
+
+    // список предметов для отображения
+    const itemList = Object.keys(RECIPES);
+
+    // состояние корзины: { "Металлические детали": количество, ... }
+    let cart = {};
+
+    // функция обновления UI: корзина + ресурсы
+    function updateUI() {
+        renderCart();
+        calculateAndDisplay();
+    }
+
+    // отрисовка корзины
+    function renderCart() {
+        const cartContainer = document.getElementById("cartContainer");
+        const items = Object.keys(cart).filter(name => cart[name] > 0);
+        if (items.length === 0) {
+            cartContainer.innerHTML = `<div class="empty-message">Переработчик пуст!<br>➕ Добавьте предметы слева</div>`;
+            return;
+        }
+
+        let html = "";
+        for (let item of items) {
+            const qty = cart[item];
+            html += `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <span class="cart-item-name">${item}</span>
+                        <span class="cart-item-qty">${qty} шт.</span>
+                    </div>
+                    <div class="cart-actions">
+                        <button data-item="${item}" data-delta="-1">−</button>
+                        <button data-item="${item}" data-delta="1">+</button>
+                        <button data-item="${item}" data-delta="remove">🗑️</button>
+                    </div>
+                </div>
+            `;
+        }
+        cartContainer.innerHTML = html;
+
+        // вешаем обработчики на кнопки
+        document.querySelectorAll('.cart-actions button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const item = btn.dataset.item;
+                const delta = btn.dataset.delta;
+                if (delta === "remove") {
+                    delete cart[item];
+                } else {
+                    const change = parseInt(delta, 10);
+                    const newQty = (cart[item] || 0) + change;
+                    if (newQty <= 0) delete cart[item];
+                    else cart[item] = newQty;
+                }
+                updateUI();
+            });
+        });
+    }
+
+    // получение коэффициента переработчика
+    function getRecyclerMultiplier() {
+        const selected = document.querySelector('input[name="recycler"]:checked');
+        return selected && selected.value === "safe" ? 0.5 : 1.0;
+    }
+
+    // расчёт и отображение ресурсов
+    function calculateAndDisplay() {
+        const multiplier = getRecyclerMultiplier();
+        const resourceTotals = {};
+
+        for (let [itemName, qty] of Object.entries(cart)) {
+            if (qty <= 0) continue;
+            const recipe = RECIPES[itemName];
+            if (!recipe) continue;
+            for (let [resName, baseAmount] of Object.entries(recipe)) {
+                const totalRaw = baseAmount * qty;
+                const finalAmount = Math.floor(totalRaw * multiplier);
+                if (finalAmount > 0) {
+                    resourceTotals[resName] = (resourceTotals[resName] || 0) + finalAmount;
+                }
+            }
+        }
+
+        const resourceDiv = document.getElementById("resourceList");
+        if (Object.keys(resourceTotals).length === 0) {
+            resourceDiv.innerHTML = '<span style="color:#8f9bb0;">Нет ресурсов для отображения</span>';
+            return;
+        }
+
+        let html = "";
+        for (let [res, amount] of Object.entries(resourceTotals)) {
+            html += `<div class="resource-badge">${res}: ${amount}</div>`;
+        }
+        resourceDiv.innerHTML = html;
+    }
+
+    // создать каталог предметов
+    function buildItemsGrid() {
+        const grid = document.getElementById("itemsGrid");
+        grid.innerHTML = "";
+        for (let item of itemList) {
+            const card = document.createElement("div");
+            card.className = "item-card";
+            card.innerHTML = `
+                <div class="item-info">
+                    <div class="item-name">${item}</div>
+                    <div style="font-size:0.7rem; color:#bcbcbc;">выход: ${formatRecipeShort(RECIPES[item])}</div>
+                </div>
+                <div class="item-controls">
+                    <input type="number" id="qty-${item.replace(/\s/g, '')}" value="1" min="1" step="1" style="width:60px;">
+                    <button class="add-btn" data-item="${item}">+</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        }
+
+        // обработчики добавления
+        document.querySelectorAll('.add-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const item = btn.dataset.item;
+                const inputId = `qty-${item.replace(/\s/g, '')}`;
+                const input = document.getElementById(inputId);
+                let qty = parseInt(input.value, 10);
+                if (isNaN(qty) || qty < 1) qty = 1;
+                cart[item] = (cart[item] || 0) + qty;
+                updateUI();
+                input.value = 1; // сброс
+            });
+        });
+    }
+
+    function formatRecipeShort(recipe) {
+        const entries = Object.entries(recipe);
+        if (entries.length === 0) return "—";
+        return entries.map(([k, v]) => `${k}: ${v}`).join(", ");
+    }
+
+    // сброс корзины
+    function resetCart() {
+        cart = {};
+        updateUI();
+    }
+
+    // слушаем изменение переработчика
+    function bindRecyclerEvents() {
+        const radios = document.querySelectorAll('input[name="recycler"]');
+        radios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                calculateAndDisplay();
+            });
+        });
+    }
+
+    // инициализация
+    function init() {
+        buildItemsGrid();
+        bindRecyclerEvents();
+        document.getElementById("resetCartBtn").addEventListener("click", resetCart);
+        updateUI();
+    }
+
+    init();
+</script>
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>RustHelp — Строительство базы: полный гайд</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+         * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: #eef2f8;
+            line-height: 1.5;
+        }
+
+        /* текстурный фон */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/black-paper.png');
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #ffffff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            font-size: 0.8rem;
+            color: #9aaec9;
+        }
+.nav-links a {
+            color: #ccddee;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .nav-links a {
+            color: #ccddee;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #ff0000;
+        }
+        /* Hero */
+        .hero {
+            padding: 3rem 0 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero .gradient {
+            background: linear-gradient(135deg, #ff0000, #ff0000);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            color: #8f9ec2;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Sections */
+        section {
+            padding: 3rem 0;
+            border-bottom: 1px solid #1e212b;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-desc {
+            color: #8f9ec2;
+            margin-bottom: 2rem;
+            max-width: 800px;
+        }
+
+        /* Cards grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .material-card {
+            background: #0f1119;
+            border: 1px solid #2a2e3c;
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .material-card:hover {
+            border-color: #fc0b0bfb;
+            transform: translateY(-3px);
+        }
+
+        .material-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .material-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .material-stats {
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            color: #b0bee0;
+        }
+
+        .material-stats li {
+            list-style: none;
+            padding: 0.2rem 0;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255, 120, 64, 0.2);
+            color: #ff0000;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Building types */
+        .buildings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .building-card {
+            background: #0f1119;
+            border: 1px solid #2a2e3c;
+            border-radius: 16px;
+            padding: 1.2rem;
+        }
+
+        .building-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #e60606;
+        }
+
+        .resources-cost {
+            font-size: 0.75rem;
+            color: #8f9ec2;
+            margin-top: 0.8rem;
+            border-top: 1px solid #2a2e3c;
+            padding-top: 0.5rem;
+        }
+
+        /* Calculator */
+        .calc-wrapper {
+            background: #0f1119;
+            border: 1px solid #2a2e3c;
+            border-radius: 24px;
+            padding: 1.5rem;
+        }
+
+        .calc-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .calc-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .calc-group label {
+            display: block;
+            font-size: 0.8rem;
+            color: #8f9ec2;
+            margin-bottom: 0.3rem;
+        }
+
+        .calc-group select, .calc-group input {
+            width: 100%;
+            background: #1a1e2a;
+            border: 1px solid #2f3545;
+            padding: 0.6rem;
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+        }
+
+        .calc-result {
+            background: #080b10;
+            border-radius: 16px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .result-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .result-item {
+            background: #1a1e2a;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Tips list */
+        .tips-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .tip-item {
+            background: #0f1119;
+            border-left: 3px solid #ff0202;
+            padding: 1rem;
+            border-radius: 12px;
+        }
+
+        .tip-item strong {
+            color: #ff9a6e;
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem 0;
+            text-align: center;
+            color: #6c7a9e;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 0 1rem;
+            }
+            .nav a {
+                margin-left: 1rem;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo">
+            <h1><img src="загруженное.png" alt=""> RUSTHELP</h1>
+            <span>always up to date Rust Wiki</span>
+        </div>
+        <div class="nav-links">
+            <a href="index4.html">PVP</a>
+            <a href="index3.html">Строительства</a>
+            <a href="index1.html">Калькуляторы</a>
+            <a href="index2.html">РЕЙД Калькулятор</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Строительство в <span class="gradient">Rust</span></h1>
+            <p>Всё, что нужно знать о возведении базы: от фундамента до бронестен. Рассчитывай ресурсы, выбирай материалы и защищай свой лут.</p>
+        </div>
+
+        <!-- Материалы строительства -->
+        <section id="materials">
+            <h2 class="section-title">🧱 Материалы для строительства</h2>
+            <p class="section-desc">Каждый материал имеет свою прочность и стоимость. Выбирай с умом в зависимости от стадии игры.</p>
+            <div class="cards-grid">
+                <div class="material-card">
+                    <div class="material-icon">🪵</div>
+                    <h3>Дерево</h3>
+                    <ul class="material-stats">
+                        <li>🔨 Прочность: 150 HP</li>
+                  
+                        <li>💰 Доступность: высокая</li>
+                    </ul>
+                    <span class="badge">Начальный этап</span>
+                </div>
+                <div class="material-card">
+                    <div class="material-icon">🪨</div>
+                    <h3>Камень</h3>
+                    <ul class="material-stats">
+                        <li>🔨 Прочность: 500 HP</li>
+                    
+                        <li>💰 Доступность: средняя</li>
+                    </ul>
+                    <span class="badge">Основная защита</span>
+                </div>
+                <div class="material-card">
+                    <div class="material-icon">⚙️</div>
+                    <h3>Металл</h3>
+                    <ul class="material-stats">
+                        <li>🔨 Прочность: 1000 HP</li>
+                        
+                        <li>💰 Доступность: требует печи</li>
+                    </ul>
+                    <span class="badge">Средняя стадия</span>
+                </div>
+                <div class="material-card">
+                    <div class="material-icon">💎</div>
+                    <h3>MVK</h3>
+                    <ul class="material-stats">
+                        <li>🔨 Прочность: 2000 HP</li>
+                    
+                        <li>💰 Доступность: редкий ресурс</li>
+                    </ul>
+                    <span class="badge">Элитная защита</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Типы построек -->
+        <section id="buildings">
+            <h2 class="section-title">🏠 Основные постройки</h2>
+            <p class="section-desc">Базовые элементы любой базы. Правильное сочетание повышает безопасность.</p>
+            <div class="buildings-grid">
+                <div class="building-card">
+                    <h4>🔲 Фундамент</h4>
+                    <p>Основа здания. Все стены и элементы должны стоять на фундаменте.</p>
+                    <div class="resources-cost">
+                        📦 Ресурсы: 300 камня / 200 металла / 25 MVK
+                    </div>
+                </div>
+                <div class="building-card">
+                    <h4>🧱 Стена</h4>
+                    <p>Защищает периметр. Для прохода нужны двери или окна.</p>
+                    <div class="resources-cost">
+                        📦 Ресурсы: 300 камня / 200 металла / 25 MVK
+                    </div>
+                </div>
+                <div class="building-card">
+                    <h4>🚪 Дверь</h4>
+                    <p>Слабое место базы. Гаражные двери прочнее обычных.</p>
+                    <div class="resources-cost">
+                        📦 Деревянная: 200 дерева | Металлическая: 150 металла
+                    </div>
+                </div>
+                <div class="building-card">
+                    <h4>🔐 Шлюз (Airlock)</h4>
+                    <p>Две двери подряд. Обязательный элемент для защиты от рейдов.</p>
+                    <div class="resources-cost">
+                        📦 Требует 2 двери + фундамент
+                    </div>
+                </div>
+                <div class="building-card">
+                    <h4>📦 Tool Cupboard</h4>
+                    <p>Закрепляет территорию. Без него базу могут захватить.</p>
+                    <div class="resources-cost">
+                        📦 1000 дерева, 50 металла
+                    </div>
+                </div>
+                <div class="building-card">
+                    <h4>🪜 Крыша / этажи</h4>
+                    <p>Позволяет строить вверх. Защищает от рейдов сверху.</p>
+                    <div class="resources-cost">
+                        📦 Аналогично стенам по стоимости
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Калькулятор ресурсов -->
+        <section id="calculator">
+            <h2 class="section-title">📐 Калькулятор строительства</h2>
+            <p class="section-desc">Выберите тип базы и материал, чтобы узнать необходимое количество ресурсов.</p>
+            <div class="calc-wrapper">
+                <div class="calc-row">
+                    <div class="calc-group">
+                        <label>Тип базы</label>
+                        <select id="baseType">
+                            <option value="1x1">1x1 (мини-база)</option>
+                            <option value="2x2">2x2 (стандартная)</option>
+                            <option value="3x3">3x3 (клановая)</option>
+                            
+                        </select>
+                    </div>
+                    <div class="calc-group">
+                        <label>Материал</label>
+                        <select id="materialType">
+                            <option value="wood">Дерево</option>
+                            <option value="stone">Камень</option>
+                            <option value="metal">Металл</option>
+                            <option value="hqm">Броня (HQM)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="calc-result" id="calcResult">
+                    <strong>📦 Требуемые ресурсы:</strong>
+                    <div class="result-items" id="resultItems">
+                        <span class="result-item">🪵 Древесина: 0</span>
+                        <span class="result-item">🪨 Камень: 0</span>
+                        <span class="result-item">⚙️ Металл: 0</span>
+                        <span class="result-item">💎 HQM: 0</span>
+                    </div>
+                </div>
+                <p style="font-size:0.7rem; color:#6c7a9e; margin-top:0.8rem;">* Расчёт примерный, включает фундамент, стены, крышу и 2 двери. Реальное количество может отличаться в зависимости от сложности базы.</p>
+            </div>
+        </section>
+
+        <!-- Советы -->
+        <section id="tips">
+            <h2 class="section-title">💡 Советы по строительству</h2>
+            <p class="section-desc">Как сделать базу максимально защищённой и не потерять лут.</p>
+            <div class="tips-list">
+                <div class="tip-item"><strong>🏃 Всегда ставь спальник</strong> — перед тем как начать строить, поставь спальник в безопасном месте. Это точка возрождения.</div>
+                <div class="tip-item"><strong>🚪 Шлюз (airlock) обязателен</strong> — две двери подряд не дадут врагу ворваться внутрь, если ты случайно открыл внешнюю дверь.</div>
+                <div class="tip-item"><strong>🔒 Кодовый замок сразу</strong> — даже если играешь один, ставь кодовый замок на главную дверь.</div>
+                <div class="tip-item"><strong>🗄️ Tool Cupboard в центре</strong> — поставь его в самом защищённом месте, обнеси стенами. Если враг доберётся до TC, он сможет захватить базу.</div>
+                <div class="tip-item"><strong>🏔️ Выбор места</strong> — строй на холмах, в лесу или в снежном биоме. Избегай открытых равнин и соседства с крупными кланами.</div>
+                <div class="tip-item"><strong>🔨 Апгрейд постепенно</strong> — сначала камень, потом металл. Не копи слишком много ресурсов в одном месте.</div>
+                <div class="tip-item"><strong>🪟 Ложные комнаты</strong> — делай пустые комнаты с ложными стенами, чтобы сбить рейдеров с толку.</div>
+                <div class="tip-item"><strong>📦 Ящики для лута</strong> — храни ценности в нескольких местах, желательно на разных этажах.</div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>RustBuild — неофициальный гайд по строительству в Rust. Данные основаны на актуальной версии игры.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Калькулятор ресурсов для разных типов баз
+        const baseCosts = {
+            '1x1': { wood: 1800, stone: 2100, metal: 1500, hqm: 100 },
+            '2x2': { wood: 5200, stone: 6200, metal: 4400, hqm: 325 },
+            '3x3': { wood: 12800, stone: 15600, metal: 11200, hqm: 500 },
+            
+        };
+
+        const materialMultipliers = {
+            'wood': { wood: 1.0, stone: 0, metal: 0, hqm: 0 },
+            'stone': { wood: 0, stone: 1.0, metal: 0, hqm: 0 },
+            'metal': { wood: 0, stone: 0, metal: 1.0, hqm: 0 },
+            'hqm': { wood: 0, stone: 0, metal: 0, hqm: 1.0 }
+        };
+
+        function updateCalculator() {
+            const baseType = document.getElementById('baseType').value;
+            const material = document.getElementById('materialType').value;
+            const costs = baseCosts[baseType];
+            const multiplier = materialMultipliers[material];
+            
+            let woodAmount = 0, stoneAmount = 0, metalAmount = 0, hqmAmount = 0;
+            
+            if (material === 'wood') woodAmount = costs.wood;
+            else if (material === 'stone') stoneAmount = costs.stone;
+            else if (material === 'metal') metalAmount = costs.metal;
+            else if (material === 'hqm') hqmAmount = costs.hqm;
+            
+            document.getElementById('resultItems').innerHTML = `
+                <span class="result-item">🪵 Древесина: ${woodAmount.toLocaleString()}</span>
+                <span class="result-item">🪨 Камень: ${stoneAmount.toLocaleString()}</span>
+                <span class="result-item">⚙️ Металл: ${metalAmount.toLocaleString()}</span>
+                <span class="result-item">💎 HQM: ${hqmAmount.toLocaleString()}</span>
+            `;
+        }
+        
+        document.getElementById('baseType').addEventListener('change', updateCalculator);
+        document.getElementById('materialType').addEventListener('change', updateCalculator);
+        updateCalculator();
+    </script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Rust PvP Гайд | От новичка до профи</title>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: технологичные шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: #eef2f8;
+            line-height: 1.5;
+        }
+
+        /* текстурный фон */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/black-paper.png');
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #ffffff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            font-size: 0.8rem;
+            color: #9aaec9;
+        }
+.nav-links a {
+            color: #ccddee;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .nav-links a {
+            color: #ccddee;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #ff0000;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem 1.8rem 3rem;
+        }
+
+        /* герой */
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 2rem 1rem;
+            border-bottom: 1px solid #ff0000;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #ffffff, #ff0000);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 780px;
+            margin: 1rem auto;
+            color: #bfbfbf;
+        }
+
+        /* секции */
+        section {
+            margin-bottom: 3.5rem;
+            scroll-margin-top: 85px;
+        }
+        .section-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            font-family: 'Rajdhani', monospace;
+            border-left: 5px solid #ff0000;
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+            color: #fef3e4;
+        }
+
+        .card {
+            background: #111111cc;
+            backdrop-filter: blur(4px);
+            border: 1px solid #2c2c2c;
+            border-radius: 28px;
+            padding: 1.6rem;
+            transition: 0.2s;
+            margin-bottom: 1.5rem;
+        }
+        .card:hover {
+            border-color: #ff0000;
+            background: #1a1a1add;
+        }
+        .card h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: #ff0000;
+        }
+        .card h4 {
+            font-size: 1.2rem;
+            margin: 1rem 0 0.5rem;
+            color: #ff0000;
+        }
+        .list-icon {
+            list-style: none;
+            padding-left: 0;
+        }
+        .list-icon li {
+            margin-bottom: 0.6rem;
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+        }
+        .list-icon li i {
+            color: #ff0000;
+            width: 24px;
+            font-size: 1rem;
+            margin-top: 0.2rem;
+        }
+        .tip-block {
+            background: #1e1813;
+            border-left: 5px solid #ff1a1a;
+            border-radius: 20px;
+            padding: 1.2rem 1.5rem;
+            margin: 1.2rem 0;
+        }
+        .tip-block i {
+            color: #ff0000;
+            margin-right: 10px;
+        }
+        .server-badge {
+            display: inline-block;
+            background: #2c1a10;
+            padding: 0.3rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #ff0000;
+            margin-right: 0.6rem;
+            margin-bottom: 0.6rem;
+        }
+        hr {
+            border-color: #ff5e1a30;
+            margin: 1rem 0;
+        }
+        footer {
+            background: #080808cc;
+            border-top: 1px solid #ff5e1a50;
+            padding: 1.8rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+        @media (max-width: 700px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .container {
+                padding: 1.5rem;
+            }
+        }
+        .quote {
+            font-style: italic;
+            border-top: 1px dashed #ff0000;
+            padding-top: 1rem;
+            margin-top: 1rem;
+            color: #cfcfcf;
+        }
+        strong {
+            color: #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="logo">
+            <h1><img src="загруженное.png" alt=""> RUSTHELP</h1>
+            <span>always up to date Rust Wiki</span>
+        </div>
+        <div class="nav-links">
+            <a href="index4.html">PVP</a>
+            <a href="index3.html">Строительства</a>
+            <a href="index1.html">Калькуляторы</a>
+            <a href="index2.html">РЕЙД Калькулятор</a>
+        </div>
+    </div>
+
+    <main class="container">
+        <div class="hero">
+            <h1><i class="fas fa-skull-crossbones"></i> PvP в Rust: выживи и убей</h1>
+            <p>Открытые конфликты, дуэли, соло- и групповые тактики. Секреты тренировок, стрельба сидя/стоя и легендарные «стенки».</p>
+        </div>
+
+        <!-- 1 - что такое PvP -->
+        <section id="basics">
+            <h2 class="section-title"><i class="fas fa-fist-raised"></i> Что такое PvP в Rust?</h2>
+            <div class="card">
+                <p><strong>PvP (Player vs Player)</strong> — это бой между персонажами игроков. В Rust существует несколько видов PvP:</p>
+                <ul class="list-icon" style="margin-top: 1rem;">
+                    <li><i class="fas fa-globe"></i> <strong>Открытое PvP</strong> — любой игрок может атаковать другого в любой точке мира без предупреждений. Никаких «безопасных зон» (кроме аванпостов).</li>
+                    <li><i class="fas fa-handshake"></i> <strong>Дуэли</strong> — соревновательные поединки по обоюдному согласию, часто в групповой обстановке или на специальных аренах.</li>
+                </ul>
+                <h4><i class="fas fa-user"></i> Соло-PvP vs Групповой PvP</h4>
+                <p><strong>Соло-PvP:</strong> когда игрок один, главный ресурс — контроль темпа боя. Цель — взять преимущество первым выстрелом, создать дискомфорт врагу и закончить бой до того, как он превратится в долгую перестрелку.</p>
+                <p><strong>Групповой PvP:</strong> в командных файтах решает не только стрельба, но и структура. Группа может размениваться, поднимать друг друга и давить темпом.</p>
+                <div class="tip-block">
+                    <i class="fas fa-chart-line"></i> <strong>Как повысить процент побед?</strong> Если вы новичок и хотите давать отпор более опытным игрокам — читайте дальше. В этом гайде собраны лучшие советы по тренировкам, стрельбе и использованию укрытий.
+                </div>
+            </div>
+        </section>
+
+        <!-- Где тренировать AIM и комбат сервера -->
+        <section id="aimtrain">
+            <h2 class="section-title"><i class="fas fa-bullseye"></i> Где тренировать AIM и PvP-скилл</h2>
+            <div class="card">
+                <p>Большинство серверов для «комбата» (Combat — то же самое, что PvP-тренировки). Лучшие места для практики:</p>
+                <div style="margin: 1rem 0;">
+                    <span class="server-badge"><i class="fas fa-fire"></i> UKN</span>
+                    <span class="server-badge"><i class="fas fa-chart-simple"></i> Perfect Aim Train (PAT)</span>
+                    <span class="server-badge"><i class="fas fa-robot"></i> R2</span>
+                </div>
+                <p><strong>UKN</strong> — имеет встроенный аимбот (тренировочные боты), но если вы новичок и решите сыграть против реальных игроков, шансов мало. Там очень опытные ребята, для них луз = унижение. Однако ты можешь практиковаться в свободном режиме, участвовать в <strong>скримах (соревновательный режим)</strong>, аренах 1v1, витринах (карта с прозрачными стенами) и даже аимботах. На сервере есть всё, чтобы стать профи.</p>
+                <p><strong>Perfect Aim Train Main | Combat Arenas | Targets</strong> — очень похож на UKN. Скримы, AimBot, FFA, GunGame. В PAT игроки в скримах не так «рвут жопу ради победы», что подходит для комфортного обучения.</p>
+                <p><strong>R2</strong> — всё аналогично: AimBot, Scrims, FFA, GunGame, Arena. Выбирай любой комбат-сервер, чтобы прокачать механику.</p>
+                <div class="tip-block">
+                    <i class="fas fa-head-side-brain"></i> <strong>Совет:</strong> Не бойся проигрывать на аренах. Каждая смерть — урок. Чередуй AimBot (стрельба по неподвижным/движущимся целям) и FFA (все против всех) для реального опыта.
+                </div>
+                <div class="quote">
+                    <i class="fas fa-pen-alt"></i> <em>Автор сообщения: «AimBot, Scrims, FFa, GunGame. Arena»</em>
+                </div>
+            </div>
+        </section>
+
+        <!-- Стрельба сидя и стоя -->
+        <section id="shooting">
+            <h2 class="section-title"><i class="fas fa-crosshairs"></i> Как правильно стрелять: сидя или стоя?</h2>
+            <div class="card">
+                <p><strong>Большинство игроков стреляется сидя.</strong> В положении сидя разброс оружия намного меньше, чем стоя. Это даёт преимущество на средних и дальних дистанциях. Тренировать стрельбу сидя можно на AimBot и Target-картах.</p>
+                <p>Но и <strong>стрельба стоя</strong> очень полезна, особенно в ближнем бою. Когда вы стреляете стоя вблизи, очень высок шанс попасть в голову и сделать тот самый «триппл», после которого противник летит в аут. Часто новички кричат «читы!», но зачастую это просто меткий хедшот из положения стоя.</p>
+                <p><strong>Где тренировать стрельбу стоя?</strong> AimBot, Target и, конечно, <strong>FFA (Free For All)</strong> — лучший режим для отработки динамики, движения и стрельбы на ходу. Попробуйте — и вы почувствуете разницу.</p>
+                <div class="tip-block">
+                    <i class="fas fa-gamepad"></i> Комбинируйте: на дистанции садитесь в укрытии, в CQC (ближний бой) активно двигайтесь и стреляйте стоя. Контролируйте отдачу короткими очередями.
+                </div>
+            </div>
+        </section>
+
+        <!-- Стеночка в расте -->
+        <section id="walls">
+            <h2 class="section-title"><i class="fas fa-border-all"></i> Стеночка в Rust — главный спасатель</h2>
+            <div class="card">
+                <p><strong>Стенки (стены, баррикады, высокие деревянные стены)</strong> — это самое важное для PvP. Они могут спасти вас в большинстве критических ситуаций.</p>
+                <h4>Зачем нужна стеночка?</h4>
+                <ul class="list-icon">
+                    <li><i class="fas fa-heartbeat"></i> <strong>Для отхила</strong> — поставил стену, спрятался, забинтовался или укололся шприцом.</li>
+                    <li><i class="fas fa-users"></i> <strong>Подождать тимейта</strong> — пока союзник подбежит, стена даст время и защиту.</li>
+                    <li><i class="fas fa-eye-slash"></i> <strong>Для маленькой скрытности</strong> — маскировка позиции или прикрытие от снайпера.</li>
+                </ul>
+                <p>Всегда имейте в инвентаре пару деревянных баррикад или план строительства high wall. Умение быстро поставить стену в бою отделяет опытного игрока от новичка.</p>
+                <div class="tip-block">
+                    <i class="fas fa-tools"></i> <strong>Лайфхак:</strong> можно использовать «стеночный спам» — быстро строить стены перед собой, двигаясь зигзагом. Это сбивает прицел врага.
+                </div>
+            </div>
+        </section>
+
+        <!-- Белая и черная полоса -->
+        <section id="luck">
+            <h2 class="section-title"><i class="fas fa-chart-simple"></i> Белая полоса и чёрная полоса</h2>
+            <div class="card">
+                <p>Я думаю, вы понимаете, что значит белая и чёрная полоса. В Rust это тоже есть, как и везде.</p>
+                <p><strong>Белая полоса:</strong> после плотного фарма вы успешно сейвите ресурсы в вашу кибиточку, а также успешно выигрываете схватки между игроками. Вы забираете топ-лут, доносите домой C4 или AK.</p>
+                <p><strong>Чёрная полоса</strong> — самое худшее, что может быть: вы залутали РТ (монумент с ресурсами), но не добежали до дома, либо прямо под домиком вас убили со всем лутом. Или вы проиграли честную схватку, а самое обидное — умерли от кабана. Да, такое бывает.</p>
+                <div class="tip-block">
+                    <i class="fas fa-dice-d6"></i> <strong>Совет:</strong> относитесь к потерям философски. Даже топ-игроки теряют киты. Белая полоса обязательно вернётся, если продолжать тренироваться и анализировать ошибки.
+                </div>
+                <div class="quote">
+                    <i class="fas fa-piggy-bank"></i> «Помните: сначала ты теряешь всё, потом ты теряешь больше, а потом учишься не терять вообще».
+                </div>
+            </div>
+        </section>
+
+        <!-- Дополнительный блок: итоговые советы -->
+        <section>
+            <div class="card" style="background: #1c130ed9;">
+                <h3><i class="fas fa-graduation-cap"></i> Краткий чек-лист для PvP-прогресса</h3>
+                <ul class="list-icon">
+                    <li><i class="fas fa-server"></i> Каждый день заходи на комбат-сервер (UKN/PAT/R2) — 15 минут AimBot + 2-3 FFA.</li>
+                    <li><i class="fas fa-chair"></i> Тренируй стрельбу сидя (дальние) и стоя (ближний бой).</li>
+                    <li><i class="fas fa-chess-queen"></i> Всегда носи с собой пару деревянных баррикад / план высоких стен.</li>
+                    <li><i class="fas fa-heart"></i> Учись контролировать панику: хил, смена позиции, стенка — твои лучшие друзья.</li>
+                    <li><i class="fas fa-dragon"></i> Смотри геймплей сильных игроков (Hjune, WarriorRust) — анализируй их движения и решения.</li>
+                </ul>
+                <hr>
+                <p style="text-align: center;"><i class="fas fa-shield-virus"></i> <strong>Главное:</strong> в Rust нет идеального соло-рейда, но есть бесконечный путь к мастерству. Удачи на острове, фармите и стреляйте метко!</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p><i class="fas fa-skull"></i> Rust PvP гайд — составлен по мотивам реальных историй выживших. Информация актуальна для последних обновлений.</p>
+        <p style="margin-top: 10px;">Автор материала: <strong>author</strong> | Адаптация и вёрстка: сообщество RustPlayers</p>
+        <p style="margin-top: 12px; font-size: 0.7rem;">Неофициальный проект, не связан с Facepunch Studios. Все названия серверов и механик являются общеизвестными.</p>
+    </footer>
+</body>
+</html>

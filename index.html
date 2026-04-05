@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RustHelper | Актуальный Wiki и инструменты для Rust</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: #eef2f8;
+            line-height: 1.5;
+        }
+
+        /* текстурный фон */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/black-paper.png');
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrapper {
+            
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #ffffff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            font-size: 0.8rem;
+            color: #9aaec9;
+        }
+
+        .nav-links a {
+            color: #ccddee;
+            text-decoration: none;
+            margin-left: 2rem;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #ff0000;
+        }
+
+        /* hero */
+        .hero {
+            background-image: url(fon.png);
+            text-align: center;
+            margin: 2rem 0 3rem;
+        }
+
+        .hero h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(120deg, #000000, #000000);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #b9c8f0;
+            margin: 1rem 0;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            background: #ff0000;
+            color: #0f1117;
+            font-weight: bold;
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            text-decoration: none;
+            margin-top: 0.8rem;
+            transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(217, 137, 44, 0.3);
+        }
+
+        .cta-btn:hover {
+            background: #ff0000;
+            transform: scale(1.02);
+        }
+
+        /* audio / video placeholder */
+        .player-block {
+            background: #0f131cb3;
+            backdrop-filter: blur(6px);
+            max-width: 560px;
+            margin: 2rem auto;
+            border-radius: 100px;
+            padding: 0.6rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #2c3548;
+        }
+
+        .play-icon {
+            background: #252e3c;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: default;
+        }
+
+        .player-time {
+            font-family: monospace;
+            font-size: 1rem;
+            background: #00000055;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+        }
+
+        /* секция инструментов */
+        .section-header {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 3rem 0 1.5rem;
+            border-left: 5px solid #ff0000;
+            padding-left: 1rem;
+        }
+
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin: 1.5rem 0;
+        }
+
+        .card {
+            background: #0f141fc9;
+            backdrop-filter: blur(4px);
+            border-radius: 28px;
+            padding: 1.6rem;
+            border: 1px solid #2e3a48;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            border-color: #ff0000;
+            transform: translateY(-5px);
+            background: #131a26;
+        }
+
+        .card .emoji {
+            font-size: 2.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            color: #b9cbee;
+            font-size: 0.9rem;
+        }
+
+        /* расширенный блок */
+        .info-panel {
+            background: linear-gradient(135deg, #0a0f17, #05080e);
+            border-radius: 2rem;
+            padding: 2rem;
+            margin: 2.5rem 0;
+            border: 1px solid #2e3b2e;
+        }
+
+        .info-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-col {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .info-col h4 {
+            color: #ff0000;
+            margin-bottom: 0.6rem;
+        }
+
+        .footer {
+            margin-top: 4rem;
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #232a36;
+            font-size: 0.8rem;
+            color: #8c9bb0;
+        }
+
+        @media (max-width: 700px) {
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links a {
+                margin: 0 0.8rem;
+            }
+            .hero h2 {
+                font-size: 2rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="top-bar">
+        <div class="logo">
+            <h1><img src="загруженное.png" alt=""> RUSTHELP</h1>
+            <span>always up to date Rust Wiki</span>
+        </div>
+        <div class="nav-links">
+            <a href="index4.html">PVP</a>
+            <a href="index3.html">Строительства</a>
+            <a href="index1.html">Калькуляторы</a>
+            <a href="index2.html">РЕЙД Калькулятор</a>
+        </div>
+    </div>
+
+    <div class="hero">
+        
+        <h2>The comprehensive companion for Rust</h2>
+        <p>One click, I'm set!</p>
+        <a href="#" class="cta-btn"></a>
+
+    </div>
+
+    <div class="section-header">🔥 POPULAR RUST TOOLS</div>
+    <div class="tools">
+        <a href="index3.html">
+        <div class="card">
+            
+            <div class="emoji">📦</div>
+            <h3>СТРОИТЕЛЬСТВО</h3>
+            <p>Просмотр ресурсов сколько надо чтоб построить или улутшить стену.</p>
+        </div>
+        </a>
+        <a href="index1.html"><div class="card">
+            <div class="emoji">♻️</div>
+            <h3>ПЕРЕРАБОТКА</h3>
+            <p>Точный расчёт ресурсов при переработке предметов.</p>
+            
+        </div>
+    </a>
+    
+        <a href="index4.html">
+
+        <div class="card">
+            
+            <div class="emoji">💥</div>
+            <h3>PVP </h3>
+            <p>Интерактивное дерево технологий: скрап, ветки, требования.</p>
+        </div>
+    </a>
+        <a href="index2.html">
+        <div class="card">
+            <div class="emoji">💥</div>
+            <h3>РЕЙД TOOLS</h3>
+            <p>Оптимальный способ разрушить стены, двери, фундаменты.</p>
+        </div>
+        </a>
+       
+    </div>
+
+    <div class="info-panel">
+        <h2 style="font-size: 1.8rem;">📘 Rust Wiki, Tools and Game Database</h2>
+        <p style="margin-top: 0.6rem;">RustHelp — это сообщество игроков, которые создали удобный инструментарий для всех, кто играет в Rust. Мы автоматически обновляем данные каждый месяц, чтобы информация всегда была актуальной.</p>
+        <div class="info-grid">
+            <div class="info-col">
+                <h4>🗺️ Монументы и контейнеры</h4>
+                <p>Подробные карты, спавн лута, элитные ящики, зоны.</p>
+            </div>
+            <div class="info-col">
+                <h4>🧨 Рейд-калькулятор</h4>
+                <p>Самый дешёвый способ сноса стен, дверей и потолков.</p>
+            </div>
+            <div class="info-col">
+                <h4>🔄 Автообновления</h4>
+                <p>Синхронизация с официальными патчами Rust каждый месяц.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>RustHelp — неофициальный проект, созданный энтузиастами. Все данные обновляются вручную и автоматически.</p>
+        <p style="margin-top: 0.6rem;">© 2026 RustHelper | Не affiliated with Facepunch Studios</p>
+    </div>
+</div>
+</body>
+</html>
